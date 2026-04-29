@@ -1,0 +1,27 @@
+name: 学习通自动刷课
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */4 * * *'
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装依赖
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
+      - name: 开始刷课
+        run: python main.py
+        env:
+          LEARNING_USERNAME: ${{ secrets.LEARNING_USERNAME }}
+          LEARNING_PASSWORD: ${{ secrets.LEARNING_PASSWORD }}
+          COURSE_URL: ${{ secrets.COURSE_URL }}
